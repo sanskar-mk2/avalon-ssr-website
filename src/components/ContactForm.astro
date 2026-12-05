@@ -1,0 +1,135 @@
+---
+import { PUBLIC_FORMSPREE_ID } from "astro:env/client";
+import { INTERESTS } from "@/lib/site";
+
+interface Props {
+  showMessage?: boolean;
+  /** Unique prefix so several forms on a page keep unique ids. */
+  idPrefix?: string;
+}
+const { showMessage = false, idPrefix = "contact" } = Astro.props;
+const id = (name: string) => `${idPrefix}-${name}`;
+const label = (v: string) => v[0]!.toUpperCase() + v.slice(1);
+// Without JavaScript the form still works: it posts to Formspree, which shows its own thank-you page.
+const endpoint = `https://formspree.io/f/${encodeURIComponent(PUBLIC_FORMSPREE_ID)}`;
+---
+
+<form
+  data-contact-form
+  action={endpoint}
+  method="post"
+  novalidate
+  class="bg-base-100 flex flex-col p-4 gap-4 rounded-box shadow-lg w-full max-w-lg mb-8"
+>
+  <slot />
+
+  <input type="hidden" name="_subject" value="Avalon Form Submission" />
+
+  <div class="flex flex-col">
+    <label for={id("name")} class="px-1 py-2 text-sm text-primary-content">Name</label>
+    <input id={id("name")} type="text" name="name" placeholder="Your Name" autocomplete="name" required maxlength="100" class="input input-primary w-full" aria-describedby={id("name-error")} />
+    <p id={id("name-error")} class="text-error text-sm" data-error="name"></p>
+  </div>
+
+  <div class="flex flex-col">
+    <label for={id("email")} class="px-1 py-2 text-sm text-primary-content">Email</label>
+    <input id={id("email")} type="email" name="email" placeholder="Your Email" autocomplete="email" required maxlength="254" class="input input-primary w-full" aria-describedby={id("email-error")} />
+    <p id={id("email-error")} class="text-error text-sm" data-error="email"></p>
+  </div>
+
+  <div class="flex flex-col">
+    <label for={id("phone")} class="px-1 py-2 text-sm text-primary-content">Phone</label>
+    <input id={id("phone")} type="tel" name="phone" placeholder="Your Phone" autocomplete="tel" required maxlength="25" class="input input-primary w-full" aria-describedby={id("phone-error")} />
+    <p id={id("phone-error")} class="text-error text-sm" data-error="phone"></p>
+  </div>
+
+  <div class="flex flex-col">
+    <label for={id("interest")} class="px-1 py-2 text-sm text-primary-content">Interested Product</label>
+    <select id={id("interest")} name="interest" required class="select select-primary w-full" aria-describedby={id("interest-error")}>
+      <option value="">Select</option>
+      {INTERESTS.map((v) => <option value={v}>{label(v)}</option>)}
+    </select>
+    <p id={id("interest-error")} class="text-error text-sm" data-error="interest"></p>
+  </div>
+
+  {
+    showMessage && (
+      <div class="flex flex-col">
+        <label for={id("message")} class="px-1 py-2 text-sm text-primary-content">Question/Comment</label>
+        <textarea id={id("message")} name="message" placeholder="Your Message" maxlength="2000" class="textarea textarea-primary w-full" aria-describedby={id("message-error")} />
+        <p id={id("message-error")} class="text-error text-sm" data-error="message"></p>
+      </div>
+    )
+  }
+
+  <!-- Honeypot: Formspree silently drops submissions that fill `_gotcha`. -->
+  <div class="hidden" aria-hidden="true">
+    <label for={id("gotcha")}>Leave this empty</label>
+    <input id={id("gotcha")} type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <button type="submit" class="btn btn-primary w-full mt-auto">Submit</button>
+</form>
+
+<script>
+  import { validateContact } from "@/lib/contact-validation";
+  import { showToast } from "@/lib/toast";
+
+  type FormspreeError = { field?: string; message?: string };
+
+  function showErrors(form: HTMLFormElement, errors: Record<string, string | undefined>) {
+    for (const [field, message] of Object.entries(errors)) {
+      const target = form.querySelector(`[data-error="${CSS.escape(field)}"]`);
+      if (target && message) target.textContent = message;
+    }
+  }
+
+  for (const form of document.querySelectorAll<HTMLFormElement>("form[data-contact-form]")) {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      for (const el of form.querySelectorAll("[data-error]")) el.textContent = "";
+
+      const data = new FormData(form);
+      const errors = validateContact(data);
+      if (Object.keys(errors).length > 0) {
+        showErrors(form, errors);
+        return;
+      }
+
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (button) button.disabled = true;
+
+      try {
+        const res = await fetch(form.action, {
+          method: "POST",
+          body: data,
+          headers: { Accept: "application/json" },
+          credentials: "omit",
+          referrerPolicy: "strict-origin-when-cross-origin",
+        });
+
+        if (!res.ok) {
+          const body = (await res.json().catch(() => ({}))) as { errors?: FormspreeError[] };
+          const fieldErrors: Record<string, string> = {};
+          let general = "Something went wrong. Please try again later.";
+          for (const e of body.errors ?? []) {
+            if (e.field && e.message) fieldErrors[e.field] = e.message;
+            else if (e.message) general = e.message;
+          }
+          if (Object.keys(fieldErrors).length > 0) showErrors(form, fieldErrors);
+          else showToast("error", general);
+          return;
+        }
+
+        localStorage.setItem("is_contact_us_submitted", "true");
+        form.reset();
+        showToast("success", "Thank you for your interest in Avalon furniture.");
+        form.dispatchEvent(new CustomEvent("contact:submitted", { bubbles: true }));
+      } catch {
+        showToast("error", "Network error. Please try again.");
+      } finally {
+        if (button) button.disabled = false;
+      }
+    });
+  }
+</script>

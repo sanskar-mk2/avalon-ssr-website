@@ -1,0 +1,33 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import CollectionPage from "@/components/CollectionPage.astro";
+import D162 from "@/assets/images/D162.jpg";
+import D511 from "@/assets/images/D511.jpg";
+import D526 from "@/assets/images/D526.jpg";
+import D118 from "@/assets/images/D118.jpg";
+import D622 from "@/assets/images/D622.jpg";
+import D1623 from "@/assets/images/D1623.jpg";
+import D323 from "@/assets/images/D323.jpg";
+---
+
+<BaseLayout
+  title="Dining"
+  gated
+  description="Avalon dining collections inspired by European farmhouses and city penthouses: dining and gathering height tables, storage and accent pieces in solids and decorative veneers."
+>
+  <CollectionPage
+    heading="Dining"
+    feature={{ src: D323, alt: "Avalon dining collection D323" }}
+    gallery={[
+      { src: D162, alt: "Avalon dining collection D162" },
+      { src: D511, alt: "Avalon dining collection D511" },
+      { src: D526, alt: "Avalon dining collection D526" },
+      { src: D118, alt: "Avalon dining collection D118" },
+      { src: D622, alt: "Avalon dining collection D622" },
+      { src: D1623, alt: "Avalon dining collection D1623" },
+    ]}
+    paragraphs={[
+      "From the farmhouses in northern Europe, to the penthouses overlooking a cityscape; these dining inspirations drive our designs at Avalon Furniture. Offerings include Dining height, Gathering height and correlated storage and accent pieces. Materials used include various solids and decorative veneers finished in multi steps. Upholstered in easy care fabrics for durability and longevity.",
+    ]}
+  />
+</BaseLayout>

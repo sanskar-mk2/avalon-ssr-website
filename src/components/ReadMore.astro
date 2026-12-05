@@ -1,0 +1,37 @@
+---
+/**
+ * First paragraph is always visible; the rest collapse behind "Read more..." on
+ * small screens and are always shown from `lg` up. Content is in the HTML for SEO.
+ */
+interface Props {
+  paragraphs: string[];
+  class?: string;
+}
+const { paragraphs, class: className } = Astro.props;
+const [first, ...rest] = paragraphs;
+---
+
+<div class:list={["group text-primary-content flex flex-col gap-4", className]} data-read-more>
+  <p>{first}</p>
+  {
+    rest.length > 0 && (
+      <>
+        <button type="button" class="cursor-pointer text-left lg:hidden group-data-[expanded]:hidden" aria-expanded="false">
+          Read more...
+        </button>
+        {rest.map((p) => (
+          <p class="hidden lg:block group-data-[expanded]:block">{p}</p>
+        ))}
+      </>
+    )
+  }
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-read-more]")) {
+    root.querySelector("button")?.addEventListener("click", (e) => {
+      root.dataset.expanded = "";
+      (e.currentTarget as HTMLElement).setAttribute("aria-expanded", "true");
+    });
+  }
+</script>

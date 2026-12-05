@@ -1,0 +1,32 @@
+---
+import ContactForm from "@/components/ContactForm.astro";
+---
+
+<dialog
+  id="contact-gate"
+  aria-labelledby="contact-gate-title"
+  class="m-0 max-h-none max-w-none w-screen h-screen bg-transparent backdrop:bg-base-content/50 open:flex justify-center items-center"
+>
+  <ContactForm idPrefix="gate">
+    <div class="text-xl flex justify-between w-full">
+      <h2 id="contact-gate-title">Fill details to browse products</h2>
+      <a href="/?from-products=1" aria-label="Close and go to home page">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary-content cursor-pointer" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </a>
+    </div>
+  </ContactForm>
+</dialog>
+
+<script>
+  const dialog = document.getElementById("contact-gate") as HTMLDialogElement | null;
+  if (dialog && !localStorage.getItem("is_contact_us_submitted")) {
+    dialog.showModal();
+    dialog.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      location.assign("/?from-products=1");
+    });
+    dialog.addEventListener("contact:submitted", () => dialog.close());
+  }
+</script>

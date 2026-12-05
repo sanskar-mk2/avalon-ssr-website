@@ -1,0 +1,6 @@
+[install]
+# Supply-chain gate: refuse any package version published less than 7 days ago.
+minimumReleaseAge = 604800
+# Pin exact versions in package.json (no ^ ranges). Bun also skips dependency
+# lifecycle scripts unless a package is listed in "trustedDependencies".
+exact = true

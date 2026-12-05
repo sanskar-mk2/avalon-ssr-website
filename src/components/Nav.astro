@@ -1,0 +1,68 @@
+---
+import { Image } from "astro:assets";
+import logo from "@/assets/logo.png";
+import { cleanPath } from "@/lib/site";
+
+const products = [
+  { href: "/bedroom", label: "Bedroom" },
+  { href: "/dining", label: "Dining" },
+  { href: "/upholstery", label: "Upholstery" },
+];
+const path = cleanPath(Astro.url.pathname);
+const current = (href: string) => (href === path ? "page" : undefined);
+---
+
+<header class="navbar bg-base-100 lg:px-32">
+  <div class="navbar-start">
+    <div class="dropdown">
+      <button type="button" class="btn btn-ghost lg:hidden" aria-label="Open menu">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16"></path>
+        </svg>
+      </button>
+      <ul tabindex="-1" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52">
+        <li><a href="/" aria-current={current("/")}>Home</a></li>
+        <li><a href="/about-us" aria-current={current("/about-us")}>About Us</a></li>
+        <li>
+          <span>Our Products</span>
+          <ul class="p-2">
+            {products.map((p) => <li><a href={p.href} aria-current={current(p.href)}>{p.label}</a></li>)}
+          </ul>
+        </li>
+      </ul>
+    </div>
+    <a href="/" aria-label="Avalon Furniture home">
+      <Image src={logo} alt="Avalon Furniture" class="h-8 lg:h-12 w-auto" loading="eager" fetchpriority="high" densities={[1, 2]} />
+    </a>
+  </div>
+  <nav class="navbar-center hidden lg:flex" aria-label="Main">
+    <ul class="menu menu-horizontal text-xl px-1">
+      <li><a href="/" aria-current={current("/")}>Home</a></li>
+      <li><a href="/about-us" aria-current={current("/about-us")}>About Us</a></li>
+      <li>
+        <details data-nav-details>
+          <summary>Our Products</summary>
+          <ul class="p-2 z-10">
+            {products.map((p) => <li><a href={p.href} aria-current={current(p.href)}>{p.label}</a></li>)}
+          </ul>
+        </details>
+      </li>
+    </ul>
+  </nav>
+  <div class="navbar-end">
+    <a href="/contact-us" class="btn btn-primary">Contact Us</a>
+  </div>
+</header>
+
+<script>
+  // Close the desktop "Our Products" menu when clicking elsewhere or pressing Escape.
+  const details = document.querySelector<HTMLDetailsElement>("[data-nav-details]");
+  if (details) {
+    document.addEventListener("click", (e) => {
+      if (details.open && !details.contains(e.target as Node)) details.open = false;
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") details.open = false;
+    });
+  }
+</script>

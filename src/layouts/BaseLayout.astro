@@ -1,0 +1,91 @@
+---
+import { Font } from "astro:assets";
+import { getImage } from "astro:assets";
+import Nav from "@/components/Nav.astro";
+import Toast from "@/components/Toast.astro";
+import ContactModal from "@/components/ContactModal.astro";
+import { SITE, cleanPath } from "@/lib/site";
+import ogSource from "@/assets/images/B912.jpg";
+import "@/styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Shows the "fill details to browse products" dialog to first-time visitors. */
+  gated?: boolean;
+  jsonLd?: Record<string, unknown>;
+  noindex?: boolean;
+}
+
+const { title, description = SITE.description, gated = false, jsonLd, noindex = false } = Astro.props;
+const fullTitle = `${title} - ${SITE.name}`;
+const canonical = new URL(cleanPath(Astro.url.pathname), Astro.site);
+const ogImage = await getImage({ src: ogSource, width: 1200, height: 630, format: "jpeg", fit: "cover" });
+const ogImageUrl = new URL(ogImage.src, Astro.site);
+
+const organization = {
+  "@context": "https://schema.org",
+  "@type": "FurnitureStore",
+  "@id": new URL("/#organization", Astro.site).href,
+  name: SITE.name,
+  url: new URL("/", Astro.site).href,
+  logo: new URL("/favicon.ico", Astro.site).href,
+  image: ogImageUrl.href,
+  description: SITE.description,
+  telephone: SITE.phone,
+  address: SITE.locations.map((l) => ({
+    "@type": "PostalAddress",
+    streetAddress: l.address.street,
+    addressLocality: l.address.city,
+    addressRegion: l.address.region,
+    postalCode: l.address.postalCode,
+    addressCountry: "US",
+  })),
+};
+const structuredData = jsonLd ? [organization, jsonLd] : [organization];
+---
+
+<!doctype html>
+<html lang="en" data-theme="avalon">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="robots" content={noindex ? "noindex" : "index, follow, max-image-preview:large"} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <Font cssVariable="--font-figtree" preload />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")} />
+  </head>
+  <body class="font-sans antialiased">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn btn-sm">
+      Skip to content
+    </a>
+    <Toast />
+    {gated && <ContactModal />}
+    <div class="flex flex-col">
+      <Nav />
+      <main id="main">
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>

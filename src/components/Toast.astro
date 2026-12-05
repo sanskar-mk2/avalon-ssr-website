@@ -1,0 +1,17 @@
+---
+/* Flash-message area (replaces the server-side session flash of the old app). */
+---
+
+<div id="toast" class="z-50 fixed flex w-full p-6 pointer-events-none" role="status" aria-live="polite"></div>
+
+<script>
+  import { showToast } from "@/lib/toast";
+
+  const params = new URLSearchParams(location.search);
+  if (params.has("from-products")) {
+    showToast("info", "We can assist you better with our product line if you share the contact details.");
+    params.delete("from-products");
+    const qs = params.toString();
+    history.replaceState(null, "", location.pathname + (qs ? `?${qs}` : "") + location.hash);
+  }
+</script>

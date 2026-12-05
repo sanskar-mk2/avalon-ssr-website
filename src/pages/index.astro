@@ -1,0 +1,68 @@
+---
+import { Image } from "astro:assets";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import ReadMore from "@/components/ReadMore.astro";
+import B912 from "@/assets/images/B912.jpg";
+import B162 from "@/assets/images/B162.jpg";
+import B2122 from "@/assets/images/B2122.jpg";
+import B323 from "@/assets/images/B323.jpg";
+import B299 from "@/assets/images/B299.jpg";
+import B775 from "@/assets/images/B775.jpg";
+import B913 from "@/assets/images/B913.jpg";
+
+const slides = [B912, B162, B2122, B323];
+const heroWidths = [640, 960, 1280, 1600, 1920];
+---
+
+<BaseLayout
+  title="Home"
+  description="Avalon Furniture — furnishing your home with style, sophistication, and value. Bedroom, dining and upholstery collections from a Houston, Texas furniture supplier."
+>
+  <div class="flex lg:flex-col flex-col-reverse gap-4 lg:px-32">
+    <div class="flex flex-col-reverse lg:flex-row gap-8">
+      <div class="basis-2/5 flex flex-col h-[576px] gap-4">
+        <div class="basis-1/2 h-[288px] overflow-hidden">
+          <Image src={B299} alt="Avalon bedroom collection B299" width={960} widths={[480, 640, 960, 1280]} sizes="(min-width: 1024px) 40vw, 100vw" loading="lazy" class="object-cover w-full h-full" />
+        </div>
+        <div class="flex h-36 lg:h-[288px] overflow-hidden gap-4">
+          <div class="basis-1/2">
+            <Image src={B775} alt="Avalon bedroom collection B775" width={480} widths={[320, 480, 640]} sizes="(min-width: 1024px) 20vw, 50vw" loading="lazy" class="object-cover w-full h-full" />
+          </div>
+          <div class="basis-1/2">
+            <Image src={B913} alt="Avalon bedroom collection B913" width={480} widths={[320, 480, 640]} sizes="(min-width: 1024px) 20vw, 50vw" loading="lazy" class="object-cover w-full h-full" />
+          </div>
+        </div>
+      </div>
+      <div class="basis-3/5 h-[576px] overflow-hidden grid slideshow" aria-roledescription="carousel" aria-label="Featured collections">
+        {
+          slides.map((src, i) => (
+            <Image
+              src={src}
+              alt={i === 0 ? "Featured Avalon bedroom set" : ""}
+              width={1280}
+              widths={heroWidths}
+              sizes="(min-width: 1024px) 60vw, 100vw"
+              loading={i === 0 ? "eager" : "lazy"}
+              fetchpriority={i === 0 ? "high" : "auto"}
+              class="object-cover w-full h-full"
+            />
+          ))
+        }
+      </div>
+    </div>
+    <hr class="border-2 border-secondary" />
+    <div class="px-4 lg:px-0 flex flex-col lg:flex-row gap-4">
+      <div class="text-center basis-2/5 justify-center flex items-center flex-col gap-2">
+        <h1 class="text-2xl lg:text-3xl text-secondary font-extrabold">Furnishing your home</h1>
+        <p class="text-xl lg:text-2xl text-accent font-bold">with style, sophistication, and value</p>
+      </div>
+      <ReadMore
+        class="basis-3/5"
+        paragraphs={[
+          "Avalon Furniture, an American-owned furniture supplier based in Houston, Texas has enjoyed a rich heritage in furniture design and development for decades. We take pride in sophisticated design innovation, elegant wood finishes, product quality, and on delivering exceptional value in our price category.",
+          "With a range of product categories from on-trend Transitional, to Modern Farmhouse, Modern, Rustic and Glam. Avalon Furniture brings you the latest in fashion-forward designs with exquisite finishing. Our products offer appeal and excitement across a broad range of discerning consumers with an eye and appreciation for design and craftsmanship.",
+        ]}
+      />
+    </div>
+  </div>
+</BaseLayout>

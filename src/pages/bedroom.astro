@@ -1,0 +1,35 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import CollectionPage from "@/components/CollectionPage.astro";
+import B961 from "@/assets/images/B961.jpg";
+import B1495 from "@/assets/images/B1495.jpg";
+import B1209 from "@/assets/images/B1209.jpg";
+import B1623 from "@/assets/images/B1623.jpg";
+import B193 from "@/assets/images/B193.jpg";
+import B566 from "@/assets/images/B566.jpg";
+import B226 from "@/assets/images/B226.jpg";
+---
+
+<BaseLayout
+  title="Bedroom"
+  gated
+  description="Avalon master bedroom collections: quarter-sawn Ash, brushed Cherry and Acacia finishes, dovetailed drawers, cedar-lined storage and nightstands with built-in device charging."
+>
+  <CollectionPage
+    heading="Bedroom"
+    feature={{ src: B226, alt: "Avalon master bedroom collection B226" }}
+    gallery={[
+      { src: B961, alt: "Avalon bedroom collection B961" },
+      { src: B1495, alt: "Avalon bedroom collection B1495" },
+      { src: B1209, alt: "Avalon bedroom collection B1209" },
+      { src: B1623, alt: "Avalon bedroom collection B1623" },
+      { src: B193, alt: "Avalon bedroom collection B193" },
+      { src: B566, alt: "Avalon bedroom collection B566" },
+    ]}
+    paragraphs={[
+      "Our master bedroom line has exciting style, innovation, features and function. The impressive scale and focus on detail is what distinguishes the Avalon bedroom design. Quality materials and craftsmanship, along with natural, and clear, yet distinctive color and finish, provide a canvas for the many curves and lines of our storage pieces and beds.",
+      "Whether it is the elegant look of quarter – sawn Ash, or brushed finishes on Cherry, Ash and Acacia. The beautiful clarity our master bedrooms delivers on your highest aspirations. Loaded with high end features typically found in much more expensive goods. Most collections offer 5-piece, dovetailed drawers that are sanded, stained to match and sealed. Velvet lined with jewelry trays and bonus drawers in most collections. Cedar lined bottom drawers for storage of seasonal items. Some of our more popular sets also feature solid wood edges around each case for extra strength and durability.",
+      "Our nightstands offer power charging for your devices atop your nightstand. Some nightstands offer wireless rapid charging with dual USB ports mounted on the back of each nightstand to charge additional devices as well as a low voltage, cool to the touch LED night light that illuminates your late-night pathway to safely reach your destination without stepping on pets or toys on your way. Others offer A and C dual port charging capability only and others have this plus an LED nightlight. Coming soon is our new TECH-STAND™️ that features charging of your phone, air pods and watch simultaneously and safely.",
+    ]}
+  />
+</BaseLayout>

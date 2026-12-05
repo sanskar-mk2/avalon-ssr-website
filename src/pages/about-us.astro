@@ -1,0 +1,33 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import CollectionPage from "@/components/CollectionPage.astro";
+import D118 from "@/assets/images/D118.jpg";
+import B362 from "@/assets/images/B362.jpg";
+import D162 from "@/assets/images/D162.jpg";
+import B2404 from "@/assets/images/B2404.jpg";
+import D253 from "@/assets/images/D253.jpg";
+import B1550 from "@/assets/images/B1550.jpg";
+import B518 from "@/assets/images/B518.jpg";
+---
+
+<BaseLayout
+  title="About Us"
+  description="Learn about Avalon Furniture, an American-owned furniture supplier in Houston, Texas with decades of heritage in furniture design, elegant wood finishes and exceptional value."
+>
+  <CollectionPage
+    heading="About Us"
+    feature={{ src: B518, alt: "Avalon bedroom collection B518" }}
+    gallery={[
+      { src: D118, alt: "Avalon dining collection D118" },
+      { src: B362, alt: "Avalon bedroom collection B362" },
+      { src: D162, alt: "Avalon dining collection D162" },
+      { src: B2404, alt: "Avalon bedroom collection B2404" },
+      { src: D253, alt: "Avalon dining collection D253" },
+      { src: B1550, alt: "Avalon bedroom collection B1550" },
+    ]}
+    paragraphs={[
+      "Avalon Furniture, an American-owned furniture supplier based in Houston, Texas has enjoyed a rich heritage in furniture design and development for decades. We take pride in sophisticated design innovation, elegant wood finishes, product quality, and on delivering exceptional value in our price category.",
+      "With a range of product categories from on-trend Transitional, to Modern Farmhouse, Modern, Rustic and Glam. Avalon Furniture brings you the latest in fashion-forward designs with exquisite finishing. Our products offer appeal and excitement across a broad range of discerning consumers with an eye and appreciation for design and craftsmanship.",
+    ]}
+  />
+</BaseLayout>

@@ -20,5 +20,3 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 
-# Cloudflare / wrangler local state
-.wrangler/

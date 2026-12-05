@@ -44,42 +44,35 @@ the rest of the month until the plan is upgraded.
 
 The form works without JavaScript too: it posts to Formspree, which shows its own thank-you page.
 
-## Deployment (Cloudflare Pages)
+## Deployment (Cloudflare Pages, Git integration)
 
-The site is hosted on Cloudflare Pages under our Cloudflare account. The business keeps its domain
-and DNS at GoDaddy and points `www` at us.
+Cloudflare Pages is connected to this GitHub repository and builds the site itself:
 
-### First deploy
+- **Push to `master`:** builds and deploys production (`www.avalonfurniture.com`).
+- **Push to any other branch / pull request:** builds a preview at `<branch>.avalon-furniture.pages.dev`.
 
-```sh
-bunx wrangler login                   # once, opens the browser
-bunx wrangler pages project create avalon-furniture --production-branch master
-bun run deploy                        # builds and uploads dist/
-```
+### One-time setup
 
-(Or skip the manual deploy and let GitHub do it; see below.) The site is then live at `https://avalon-furniture.pages.dev`. Later updates are just `bun run deploy`.
-Building locally keeps the 7-day package gate and Bun version under our control.
+Cloudflare dashboard → Workers & Pages → Create → **Pages** → **Connect to Git** → pick this repo, then:
 
-### Automatic deploys from GitHub
+| Setting                | Value                                              |
+| ---------------------- | -------------------------------------------------- |
+| Project name           | `avalon-furniture`                                 |
+| Production branch      | `master`                                           |
+| Framework preset       | None                                               |
+| Build command          | `bun install --frozen-lockfile && bun run build`   |
+| Build output directory | `dist`                                             |
 
-`.github/workflows/deploy.yml` builds and deploys on GitHub Actions:
+Environment variables (Settings → Variables and Secrets, for both Production and Preview):
 
-- **Push to `master`:** deploys to production (`www.avalonfurniture.com`).
-- **Pull request:** deploys a preview at `<branch>.avalon-furniture.pages.dev`, linked from the run.
+| Name                  | Value                              |
+| --------------------- | ---------------------------------- |
+| `BUN_VERSION`         | `1.4.5`                            |
+| `SITE_URL`            | `https://www.avalonfurniture.com`  |
+| `PUBLIC_FORMSPREE_ID` | your Formspree form ID             |
 
-It uses the same pinned Bun version, `bun install --frozen-lockfile` with the 7-day gate, and
-`bun audit` before building. Actions are pinned to commit SHAs.
-
-One-time setup:
-
-1. **Cloudflare API token:** dash.cloudflare.com → My Profile → API Tokens → Create Token →
-   "Custom token", permission **Account → Cloudflare Pages → Edit**, limited to your account.
-2. **Account ID:** shown on the Workers & Pages overview page.
-3. **GitHub repo → Settings → Secrets and variables → Actions:**
-   - Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
-   - Variables: `SITE_URL` = `https://www.avalonfurniture.com`, `PUBLIC_FORMSPREE_ID` = your form ID
-4. Create the Pages project once (`bunx wrangler pages project create avalon-furniture --production-branch master`),
-   or let the first manual `bun run deploy` do it.
+`bunfig.toml` is read by `bun install` on Cloudflare too, so the 7-day package gate and the
+frozen lockfile apply to every build there.
 
 ### Connecting avalonfurniture.com (GoDaddy DNS)
 
